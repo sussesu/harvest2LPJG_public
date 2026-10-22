@@ -124,7 +124,6 @@ harvest_country_data <- data_annual %>%
   mutate(Tot_harvest = CC_harvest + Partial_harvest)
 
 rep_area_country <- data_annual %>%
-  # filter(ann.id == 1) %>%
   group_by(country) %>%
   summarise(rep_area = sum(forest_area_rep))
 
@@ -173,30 +172,9 @@ ggplot(country_harvest5, aes(country, Tot_harvest/1e6)) +
              aes(country, Tot_harvest),
              pch=4, size = 5) 
 
-ggplot(country_harvest5, aes(country, CC_harvest/1e6)) + 
-  geom_boxplot(col = "gray50") +
-  geom_point(data = harvest_country_data, 
-             aes(country, CC_harvest),
-             pch=4, size = 5)
-
-ggplot(country_harvest5, aes(country, Partial_harvest/1e6)) + 
-  geom_boxplot(col = "gray50") +
-  geom_point(data = harvest_country_data, 
-             aes(country, Partial_harvest),
-             pch=4, size = 5)
-
-
-
-
-# colnames(harvest5_lst[[1]])
-# 
-# prop.table(table(harvest5_lst[[1]]$harvest01))
-# lapply(harvest5_lst,
-#        function(x) prop.table(table(x$sim_harvest)) )
 
 
 # Figures -----------------------------------------------------------------
-
 
 country_harvest_sim <- country_harvest5 %>%
   left_join(rep_area_country) %>%
@@ -204,9 +182,7 @@ country_harvest_sim <- country_harvest5 %>%
 
 gg_tot_perHa <- ggplot(country_harvest_sim, aes(country, Tot_harvest_perHa),
                        col = "gray90") +
-  # geom_point(col = "gray50") +
   geom_boxplot() +
-  # geom_violin() +
   geom_point(data = harvest_country_data, 
              aes(country, Tot_harvest_perHa ),
              pch=20, size = 3, col = 2, inherit.aes = FALSE) +
@@ -219,9 +195,7 @@ gg_tot_perHa
 
 gg_tot <- ggplot(country_harvest_sim, aes(country, Tot_harvest/1e6),
                  col = "gray90") +
-  # geom_point(col = "gray50") +
   geom_boxplot() +
-  # geom_violin() +
   geom_point(data = harvest_country_data, 
              aes(country, Tot_harvest),
              pch=20, size = 3, col = 2, inherit.aes = FALSE) +
@@ -231,40 +205,6 @@ gg_tot <- ggplot(country_harvest_sim, aes(country, Tot_harvest/1e6),
   ggtitle("Total harvest")
 
 gg_tot
-
-gg_cc <- ggplot(country_harvest_sim, aes(country, CC_harvest /1e6),
-                col = "gray90") +
-  geom_boxplot() +
-  # geom_point(col = "gray50") +
-  geom_point(data = harvest_country_data, 
-             aes(country, CC_harvest),
-             pch=20, size = 3, col = 2, inherit.aes = FALSE) +
-  theme_bw() +
-  guides(fill=guide_legend(title="prob. harvest")) +
-  guides(col=guide_legend(title="data")) +
-  ggtitle("Clear cuts")
-
-gg_cc
-
-gg_part <- ggplot(country_harvest_sim, aes(country, Partial_harvest /1e6),
-                  col = "gray90") +
-  geom_boxplot() +
-  # geom_point(col = "gray50") +
-  geom_point(data = harvest_country_data, 
-             aes(country, Partial_harvest),
-             pch=20, size = 3, col = 2, inherit.aes = FALSE) +
-  theme_bw() +
-  guides(fill=guide_legend(title="prob. harvest")) +
-  guides(col=guide_legend(title="data")) +
-  ggtitle("Partial cuts")
-
-
-gg_tot + gg_cc + gg_part +
-  plot_layout(ncol = 3, guides = "collect")&
-  theme(axis.text = element_text(angle=45, hjust = 1))
-
-# ggsave(paste0("./outputs/harvest_NFItest_3plots_", outfile_id, fl_date,".png"),
-#        height = 3.5, width = 10) 
 
 # scatter plot
 country_harvest_sim2 <- country_harvest_sim %>%
@@ -295,6 +235,9 @@ ggplot(country_harvest_sim2, aes(Tot_harvest_perHa_data , Tot_harvest_perHa_sim 
 ggsave(filename = paste0("./outputs_lpjg2harvest/figures/NFItest_harvestrules_perHa_", outfile_id, fl_date, ".png"),
        width = 8, height = 8, units = "cm")
 
+
+# Write files -------------------------------------------------------------
+
 # write file
 write_csv(country_harvest_sim2, file = paste0("./outputs/nfi_test_numbers_", outfile_id, fl_date, ".csv"))
 
@@ -318,3 +261,20 @@ country_harvest_sim2 %>%
 caret::R2(country_harvest_sim2$Tot_harvest_sim, country_harvest_sim2$Tot_harvest_data)
 caret::R2(country_harvest_sim2$Tot_harvest_perHa_sim, country_harvest_sim2$Tot_harvest_perHa_data)
 
+
+# Finetuning of MS figure ------------------------------------------------
+
+# read results files
+dir_nfitest <- "./Projektit/ClimbForest/from_puhti/ProbHarvestMS_update2025/"
+country_harvest_sim2 <- read.csv(paste0(dir_nfitest, "nfi_test_numbers_update2025_08-04-25.csv"))
+
+
+ggplot(country_harvest_sim2, aes(Tot_harvest_perHa_data , Tot_harvest_perHa_sim )) +
+  geom_point() +
+  geom_abline(slope = 1, intercept = 0) +
+  coord_fixed() +
+  ylab(expression("Probabilistic harvest (m"^2~"ha"^{-1}*")")) +
+  xlab(expression("Observed harvest in data (m"^2~"ha"^{-1}*")")) +
+  theme_classic()
+ggsave(filename = paste0("./outputs/NFItest_harvestrules_perHa_", fl_date, ".png"),
+       width = 9, height = 9, units = "cm")
