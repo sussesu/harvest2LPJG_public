@@ -3,7 +3,7 @@
 ## Test the harvest rules on NFI data
 ##  - census data only = applied directly to census level BA
 ##
-## (script copied to here from the LPJG_harvest_simulations repository 11/11/24)
+## (script copied to here from the LPJG_harvest_simulations repository 11/11/24 and updated 22/10/26)
 ##
 ###############################################################################'
 
