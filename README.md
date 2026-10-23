@@ -89,4 +89,12 @@ File: generate_stand_types.R
 
 ## 3. Processing of simulations
 
-**TODO: grid and site simulations processing files**
+File: 00_process_FEdata.R
+
+* Processes reported national values from the State of Europe's Forests report (Forest Europe)
+
+File: 01_gridded_simulations_ms.R
+
+* Processes and visualizes the gridded simulation results (Figs. 6 and 7)
+
+**TODO: site simulations processing files**
