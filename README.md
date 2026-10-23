@@ -97,4 +97,6 @@ File: 01_gridded_simulations_ms.R
 
 * Processes and visualizes the gridded simulation results (Figs. 6 and 7)
 
-**TODO: site simulations processing files**
+File: 02_site_simulations_ms.R
+
+* Process and visualise the site simulation results (Fig. 5)
