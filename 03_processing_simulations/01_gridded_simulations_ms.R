@@ -55,8 +55,6 @@ read_and_combine <- function(filename, dir_lst) {
 }
 
 data_dirs <- c(
-  # sim2_satdist = "./simulations/sim2_no_thinning/",
-  # sim3_reineke_satdist = "./simulations/sim3_reineke_thinning/",
   sim5_probharv_cc = "../data2zenodo/simulations/sim5_probabilistic_harvest/"
 )
 
@@ -70,12 +68,9 @@ data_dirs_all <- c(
 
 cmass_harv_killed_sts <- read_and_combine("cmass_harv_killed_sts.out", data_dirs)
 cmass_forest <- read_and_combine("cmass_forest.out", data_dirs )
-# cmass_gridcell <- read_and_combine("cmass_gridcell.out", data_dirs )
-# cmass_dist_clearcut_killed <- read_and_combine("cmass_dist_clearcut_killed_sts.out", data_dirs)
 cmass_wood_sts <-  read_and_combine("cmass_wood_sts.out", data_dirs)
 cmass_dist_barkbeetle_killed <- read_and_combine("cmass_dist_barkbeetle_killed_sts.out", data_dirs)
 cmass_dist_wind_killed <- read_and_combine("cmass_dist_wind_killed_sts.out", data_dirs)
-# cmass_dist_fire_killed <- read_and_combine("cmass_dist_fire_killed_sts.out", data_dirs)
 
 ##################################'
 
@@ -137,13 +132,6 @@ cmass_probharv <- cmass_harv_killed_sts %>%
   group_by(harvest_type, country, Year) %>%
   summarise(cmass_harv_prob = sum(Total * area_m2))
 
-# # harvests (satdist CC)
-# cmass_satdistcc <- cmass_dist_clearcut_killed %>% 
-#   left_join(grid_countries, by = c(Lat = "lat05", Lon = "lon05")) %>%
-#   filter(Year > 2010) %>%
-#   group_by(harvest_type, country, Year) %>%
-#   summarise(cmass_harv_satdistcc = sum(Total * area_m2))
-
 # satdist wind
 cmass_satdist_wind <- cmass_dist_wind_killed %>% 
   left_join(grid_countries, by = c(Lat = "lat05", Lon = "lon05")) %>%
@@ -157,20 +145,6 @@ cmass_satdist_barkbeetle <- cmass_dist_barkbeetle_killed %>%
   filter(Year > 2010) %>%
   group_by(harvest_type, country, Year) %>%
   summarise(cmass_dist_barkbeetle = sum(Total * area_m2))
-
-# # satdist fire
-# cmass_satdist_fire <- cmass_dist_fire_killed %>% 
-#   left_join(grid_countries, by = c(Lat = "lat05", Lon = "lon05")) %>%
-#   filter(Year > 2010) %>%
-#   group_by(harvest_type, country, Year) %>%
-#   summarise(cmass_dist_fire = sum(Total * area_m2))
-
-# # vegetation cmass
-# cmass_veg <- cmass_gridcell %>%
-#   left_join(grid_countries, by = c(Lat = "lat05", Lon = "lon05")) %>%
-#   filter(Year > 2010) %>%
-#   group_by(harvest_type, country, Year) %>%
-#   summarise(cmass_veg = sum(Total * area_m2))
 
 # forest area
 forest_area <- LC2010 %>%
@@ -188,11 +162,8 @@ cmass_wood <- cmass_wood_sts %>%
 
 # combine ad calculate
 results_country_year <- cmass_probharv %>%
-  # left_join(cmass_satdistcc) %>%
   left_join(cmass_satdist_wind) %>%
   left_join(cmass_satdist_barkbeetle) %>%
-  # left_join(cmass_satdist_fire) %>%
-  # left_join(cmass_veg) %>%
   left_join(forest_area) %>%
   left_join(cmass_wood) %>%
   left_join(cmass_to_m3 %>% select(Country, Mean_volume_expansion_factor),
@@ -281,7 +252,6 @@ gg_scatter_totHarv_probONLY <- Harv_results_vs_stats %>%
   filter(harvest_type == "sim5_probharv_cc") %>%
   ggplot(aes(Fellings_Mm3_SoEF, Fellings_Vol_Mm3_noSalvage)) +
   geom_abline(intercept = 0, slope = 1, col = "gray50", lty=1) +
-  # geom_smooth(method = "lm", se = FALSE, lty = 2, col = "blue", lwd = 0.2) +
   geom_point(col = "blue") +
   geom_point(aes(Fellings_Mm3_SoEF, Fellings_Vol_Mm3_Salvage), shape = 4, col = "blue") +
   geom_text_repel(aes(label = abbreviation),
@@ -302,7 +272,6 @@ gg_scatter_perHA_probONLY <- Harv_results_vs_stats %>%
   filter(harvest_type == "sim5_probharv_cc") %>%
   ggplot(aes(Fellings_Vol_m3perha_SoEF, Fellings_Vol_m3perha_noSalvage)) +
   geom_abline(intercept = 0, slope = 1, col = "gray50", lty=1) +
-  # geom_smooth(method = "lm", se = FALSE, lty = 2, col = "blue", lwd = 0.2) +
   geom_point(col = "blue") +
   geom_point(aes(Fellings_Vol_m3perha_SoEF, Fellings_Vol_m3perha_Salvage), shape = 4, col = "blue") +
   geom_text_repel(aes(label = abbreviation),
@@ -323,7 +292,6 @@ gg_scatter_perNAI_probONLY <- Harv_results_vs_stats %>%
   filter(harvest_type == "sim5_probharv_cc") %>%
   ggplot(aes(Fellings_percent_NAI_SoEF, Fellings_percent_NAI_noSalvage)) +
   geom_abline(intercept = 0, slope = 1, col = "gray50", lty=1) +
-  # geom_smooth(method = "lm", se = FALSE, lty = 2, col = "blue", lwd = 0.2) + # relationship not significant
   geom_point(col = "blue") +
   geom_point(aes(Fellings_percent_NAI_SoEF, Fellings_percent_NAI_Salvage), shape = 4, col = "blue") +
   geom_text_repel(aes(label = abbreviation),
@@ -397,7 +365,6 @@ cmass_forest2010 <- cmass_forest %>%
   left_join(grid_countries, by = c(Lon = "lon05", Lat = "lat05")) %>%
   st_as_sf() %>%
   st_transform(crs = proj_lambert_conic) %>%
-  # filter(country != "Norway") %>%
   filter(!harvest_type %in% c("sim1_pnv", "sim4_probharv_satdist"))
 
 cmass_forest2010_sim5 <- cmass_forest2010 %>%
@@ -458,7 +425,6 @@ gg_diff_map1 <- basemap_proj +
             mutate(diff_to_sim5 = ifelse(diff_to_sim5 > max_diff_toShow, max_diff_toShow, diff_to_sim5)) %>%
             filter(harvest_type == "sim2_satdist") ,
           aes(fill = diff_to_sim5), size=0.5, lwd = 0) +
-  # facet_wrap(harvest_type ~ ., ncol = 5) +
   scale_fill_distiller(palette = "RdBu", 
                        limits = col_lims_diff,
                        na.value = "white",
