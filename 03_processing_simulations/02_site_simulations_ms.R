@@ -228,10 +228,7 @@ harv25_long <- harv25_locations %>%
 
 # plot figure
 gg_cmass25 <- cmass25_locations %>%
-  # filter(Lon == 24.25 & Lat == 61.25) %>%
   ggplot(aes(Year, value)) +
-  # geom_bar(data = harv25_locations, aes(x = Year, y = harvest_cumsum),
-  #          stat = "identity") +
   geom_bar(data = harv25_long %>% filter(harvest_type != "harvest_cumsum"),
            aes(Year, harvest_cumsum, col = harvest_type_label, fill = harvest_type_label), stat = "identity")+
   geom_line() +
