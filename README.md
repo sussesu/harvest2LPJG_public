@@ -1,7 +1,7 @@
 # Data-driven forest harvesting set-up for LPJ-GUESS
 
 ## General description
-This repository contains the R codes for the article:  "Data-driven model representation of forest harvesting in Europe – integrating harvest information from forest inventories to LPJ-GUESS".
+This repository contains the R codes for the article:  "Data-driven model representation of forest harvesting in Europe – integrating harvest information from forest inventories to LPJ-GUESS"  (submitted to Journal of Advances in Modeling Earth Systems, preprint/publications details will be added here once available).
 
 The repository is divided into three folders:
 
